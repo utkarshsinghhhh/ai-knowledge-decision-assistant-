@@ -58,7 +58,7 @@ upload → magic-byte check (%PDF) → size ≤ 10 MB
        → parse with pypdf → encrypted? reject
        → page_count ≤ 20 → text-extractability check (min ~40 words total)
        → per-page text → chunker (≈800 chars, 150 overlap, page preserved)
-       → fastembed batch → float32[384] normalized → BLOB
+       → model2vec batch → float32[256] normalized → BLOB
        → transaction: documents + chunks + chunks_fts
 ```
 
@@ -73,7 +73,7 @@ Failures roll back cleanly: a failed ingest leaves a `documents` row with `statu
 **Hybrid, fused with Reciprocal Rank Fusion.**
 
 1. **Keyword** — FTS5 over chunk text, `bm25()` ranking, query sanitized into quoted OR-terms. Catches exact policy names, codes, numbers ("CGPA 8.0", "Section 4.2").
-2. **Dense** — cosine over l2-normalized embeddings (`BAAI/bge-small-en-v1.5`, 384-dim, ONNX CPU). Catches paraphrase ("marks requirement" ≈ "CGPA").
+2. **Dense** — cosine over l2-normalized embeddings (`minishlab/potion-base-8M`, 256-dim, NumPy CPU). Catches paraphrase ("marks requirement" ≈ "CGPA").
 3. **Fusion** — `score = Σ 1/(60 + rank_i)` per chunk across both lists → top `RETRIEVAL_TOP_K` (default 8).
 4. **Guard** — if the best dense cosine similarity is `< INSUFFICIENT_THRESHOLD` (default 0.32) **and** FTS returned no hits, the request short-circuits to the "not in knowledge base" response *without* an LLM call. This is a deterministic anti-hallucination gate.
 
@@ -189,7 +189,7 @@ sequenceDiagram
   participant W as embed.js
   participant E as /embed/{token}
   participant A as /api/ask
-  P->>W: <script src="/static/embed.js" data-token="...">
+  P->>W: <script src="/static/js/embed.js" data-token="...">
   W->>W: inject launcher bubble
   W->>E: iframe src=/embed/{token}
   E->>E: resolve token → org branding
@@ -223,7 +223,7 @@ The widget is a separate document, so its CSS cannot be polluted by the host pag
 | Decision | Alternative | Why this |
 |---|---|---|
 | SQLite + FTS5 + numpy | Postgres + pgvector | reviewer runs one command; zero infra; the brief caps scale at 20 pages × 10 docs |
-| Local ONNX embeddings | OpenAI/Groq embeddings | Groq has no embeddings API; local keeps retrieval free and offline, and forces the LLM to do *only* language work |
+| Local static embeddings | OpenAI/Groq embeddings | Groq has no embeddings API; local keeps retrieval free and offline, and forces the LLM to do *only* language work |
 | Rules in a DB table | Rules hard-coded in Python | same engine serves multiple orgs with different policies → proves multi-tenancy at the *decision* level too |
 | LLM picks rules, engine evaluates | LLM evaluates from prompt | the brief's core ask; also auditable, testable, reproducible |
 | Server-rendered Jinja + Alpine | React/Vite SPA | no build step, single process, less time on plumbing, more on AI architecture |
@@ -239,7 +239,7 @@ The widget is a separate document, so its CSS cannot be polluted by the host pag
 | 2 account | `app/routers/auth.py`, `app/security.py` |
 | 3 KB + limits | `app/ingestion/pdf.py`, `app/routers/documents.py` |
 | 3 assistant URL | `app/routers/assistant_admin.py` |
-| 3 embed | `app/static/embed.js`, `app/templates/embed.html`, `demo/embed-demo.html` |
+| 3 embed | `app/static/js/embed.js`, `app/templates/embed.html`, `demo/embed-demo.html` |
 | 4 visitor UX | `app/templates/embed.html` |
 | 5 pipeline | `app/routers/ask.py` |
 | 6 LLM + System 1 | `app/ai/`, `app/decisions/` |

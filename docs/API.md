@@ -89,7 +89,7 @@ Every error carries a user-facing `message` shown verbatim in the dashboard toas
   "assistant_url": "http://localhost:8000/embed/V1rT…",
   "token_masked": "V1rTq2Lm…",
   "embed_snippet": "<iframe src=\"http://localhost:8000/embed/V1rT…\" ...></iframe>",
-  "script_snippet": "<script src=\"http://localhost:8000/static/embed.js\" data-token=\"V1rT…\"></script>",
+  "script_snippet": "<script src=\"http://localhost:8000/static/js/embed.js\" data-token=\"V1rT…\"></script>",
   "created_at": "2026-12-08T10:00:00Z"
 }
 ```

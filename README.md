@@ -2,7 +2,7 @@
 
 Turn an organization's PDFs into a grounded, embeddable assistant — with **LLMs for language** and **System‑1 decision models for structured reasoning**.
 
-> **Status:** architecture + plan finalized, implementation in progress.
+> **Status:** implemented and runnable end-to-end — `python -m scripts.seed` followed by `uvicorn app.main:app` gives the full demo (2 orgs, 6 PDFs, 16-question test matrix).
 > See [`docs/PLAN.md`](docs/PLAN.md) for the build order and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the deep dive.
 
 ---
@@ -16,7 +16,7 @@ Turn an organization's PDFs into a grounded, embeddable assistant — with **LLM
 | Knowledge base | PDF upload with hard limits (**10 docs / 20 pages / 10 MB**), list, delete |
 | Assistant URL | Unguessable 32‑byte token per org, regenerable, works without login |
 | Embeddable | `/embed/{token}` iframe + `embed.js` bubble launcher + `demo/embed-demo.html` |
-| Hybrid retrieval | SQLite **FTS5 (BM25)** + **local ONNX embeddings** (fastembed) fused with RRF |
+| Hybrid retrieval | SQLite **FTS5 (BM25)** + **local static embeddings** (model2vec) fused with RRF |
 | LLM + System 1 | LLM classifies/decomposes; deterministic **boolean / choice / score / classification** engines decide; app logic combines |
 | Parallel decisions | Independent rules executed concurrently via `asyncio.gather` |
 | Grounded answers | Answers constrained to retrieved chunks, returned with `file.pdf — Page N` references |
@@ -31,15 +31,17 @@ Turn an organization's PDFs into a grounded, embeddable assistant — with **LLM
 | Backend | Python 3.11, FastAPI, Uvicorn | assignment is stack-agnostic; async fits parallel decisions |
 | DB | SQLite (WAL) + FTS5 | zero-infra local run for reviewers; production path = Postgres + pgvector |
 | PDF | `pypdf` | page-accurate extraction → page-accurate citations |
-| Embeddings | `fastembed` (`BAAI/bge-small-en-v1.5`, ONNX/CPU) | Groq has **no** embeddings endpoint; local = free, offline, no vendor lock |
-| LLM | Groq · `llama-3.3-70b-versatile` (JSON mode) | fast, free tier, reliable structured output |
+| Embeddings | `model2vec` (`minishlab/potion-base-8M`, 256-dim, NumPy/CPU) | Groq has **no** embeddings endpoint; local = free, offline, no vendor lock, no ONNX runtime to install |
+| LLM | Groq · `openai/gpt-oss-120b` (JSON mode) | fast, free tier, reliable structured output |
 | Decisions | Pure-Python engines + `policy_rules` table | deterministic, unit-testable, explainable |
 | Frontend | Jinja2 + hand-written CSS + Alpine.js | no build step, one process, still looks like a real SaaS |
 | Tests | pytest | limits, isolation, decision truth tables, question matrix |
 
 ## Quickstart
 
-Prerequisites: **Python 3.11+**, internet for the first run (model download ~130 MB), a **Groq API key** ([console.groq.com](https://console.groq.com)).
+Prerequisites: **Python 3.11+**, internet for the first run (embedding model download, ~30 MB), and a **Groq API key** ([console.groq.com](https://console.groq.com)).
+
+> **No API key?** The app still boots and serves the UI, uploads, retrieval and decisions — the assistant just answers in a deterministic *extractive* mode (it returns the best matching policy passage with citations instead of a written answer) and logs `GROQ_API_KEY missing - the assistant will run in degraded extractive mode`. Everything below works either way.
 
 ```bash
 # 1. install
@@ -112,7 +114,7 @@ flowchart LR
   end
   subgraph RAG["Retrieval"]
     FTS[FTS5 · BM25]
-    VEC[Vector · bge-small]
+    VEC[Vector · potion-8M]
     RRF[RRF fusion]
   end
   subgraph AI["AI layer"]
@@ -186,7 +188,7 @@ sequenceDiagram
 
 Admin (session cookie): `POST /api/auth/register|login|logout`, `GET /api/auth/me`, `GET|POST /api/documents`, `DELETE /api/documents/{id}`, `GET /api/assistant`, `POST /api/assistant/regenerate`, `GET /api/usage/summary`.
 
-Public: `POST /api/ask`, `GET /embed/{token}`, `GET /static/embed.js`.
+Public: `POST /api/ask`, `GET /embed/{token}`, `GET /static/js/embed.js`.
 
 Full request/response contracts: [`docs/API.md`](docs/API.md).
 

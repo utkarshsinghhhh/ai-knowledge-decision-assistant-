@@ -22,9 +22,9 @@ from app.db import connect, init_db, now_iso
 from app.decisions.rules_seed import CRESCENT_RULES, NORTHFIELD_RULES
 from app.ingestion.indexer import ingest_document
 from app.security import decrypt_token, hash_password, new_assistant_token
-from scripts.make_sample_pdfs import OUT, main as make_sample_pdfs
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "sample_data"
 PASSWORD = "Demo1234!"
 
 DEMO_ORGS = [
@@ -48,6 +48,15 @@ DEMO_ORGS = [
 def ensure_sample_pdfs() -> None:
     missing = [d for d in DEMO_ORGS if not any((OUT / d["folder"]).glob("*.pdf"))]
     if missing:
+        # reportlab is only needed to *generate* the PDFs; the repo already ships
+        # them, so keep the import lazy and the runtime requirements light.
+        try:
+            from scripts.make_sample_pdfs import main as make_sample_pdfs
+        except ModuleNotFoundError as exc:  # pragma: no cover - dev-only path
+            raise SystemExit(
+                "Sample PDFs are missing and generating them needs 'reportlab'.\n"
+                "Run: pip install -r requirements-dev.txt && python -m scripts.seed"
+            ) from exc
         print("Generating sample PDFs…")
         make_sample_pdfs()
 

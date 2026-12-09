@@ -166,8 +166,8 @@ Narration rule from the brief: explain **architecture and data flow**, never cha
 
 | Risk | Mitigation |
 |---|---|
-| `fastembed` first-run download (~130 MB) fails / slow | `scripts/seed.py --prewarm` downloads once; README calls it out; cache committed to `.cache/` (git-ignored) |
-| Groq 429 / TPM limits | 2 calls/question max, exponential backoff, `llama-3.1-8b-instant` fallback, graceful degraded answer |
+| `model2vec` first-run download (~30 MB) fails / slow | fetched once from Hugging Face and cached locally (`.cache/`, git-ignored); retry is safe and `scripts/seed.py` can be re-run |
+| Groq 429 / TPM limits | 2 calls/question max, exponential backoff, `openai/gpt-oss-20b` fallback, graceful degraded answer |
 | LLM returns non-JSON | `response_format=json_object` + one repair call + rule-based classifier fallback |
 | SQLite "database is locked" | WAL + single worker + `busy_timeout`; documented production move to Postgres |
 | Scanned PDFs (no text) | detect empty extraction → `NO_EXTRACTABLE_TEXT` with guidance |
