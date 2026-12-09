@@ -10,7 +10,7 @@ Everything below is produced by `python -m scripts.seed` (PDFs are generated wit
 |---|---|---|
 | Login | `admin@northfield.edu` / `Demo1234!` | `admin@crescent.ac.in` / `Demo1234!` |
 | Persona | large private university, liberal merit aid | smaller tech institute, strict merit-cum-means |
-| Documents | Scholarship_Rules_2026.pdf (6p)<br>Hostel_Allocation_Policy.pdf (5p)<br>Examination_Code_of_Conduct.pdf (5p) | CIT_Scholarship_Policy.pdf (5p)<br>CIT_Fee_Refund_Policy.pdf (4p)<br>CIT_Library_and_IT_Policy.pdf (4p) |
+| Documents | Scholarship_Rules_2026.pdf (4p)<br>Hostel_Allocation_Policy.pdf (2p)<br>Examination_Code_of_Conduct.pdf (2p) | CIT_Scholarship_Policy.pdf (2p)<br>CIT_Fee_Refund_Policy.pdf (2p)<br>CIT_Library_and_IT_Policy.pdf (2p) |
 | Deliberate difference | merit needs **CGPA ≥ 8.0**, **year ≥ 2**, may combine with sports top-up up to **50%** | MCM needs **CGPA ≥ 8.5**, **final year only**, income < ₹6 L, **cannot** combine |
 
 The same multi-condition question therefore produces **different verdicts per org** — this is the isolation demo at the decision layer, not just the retrieval layer.

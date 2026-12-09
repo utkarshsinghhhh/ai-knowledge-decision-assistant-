@@ -77,7 +77,7 @@ Then:
 
 1. Log in → **Knowledge Base** shows 3 PDFs each.
 2. **Assistant** tab → copy the assistant URL / embed snippet.
-3. Open `demo/embed-demo.html` (served at `/demo/embed-demo.html`) to see it embedded on an external page.
+3. Open `/demo/embed-demo.html` — a mock third-party portal — paste the token (or add `?token=…`) to see the widget embedded.
 4. Ask the multi-condition scholarship question (see [`docs/TEST_DATA.md`](docs/TEST_DATA.md)).
 
 ## Test data
@@ -199,7 +199,8 @@ app/            FastAPI app, routers, ingestion, retrieval, ai, decisions
 app/templates/  Jinja2: landing, auth, dashboard, knowledge, assistant, usage, embed chat
 app/static/     CSS design system, Alpine helpers, embed.js
 scripts/        seed.py, make_sample_pdfs.py, eval_questions.py
-sample_data/    committed PDFs + questions.json (expected outcomes)
+sample_data/    committed demo PDFs (2 orgs × 3); expected outcomes live in
+                scripts/eval_questions.py (16 cases) and docs/TEST_DATA.md
 tests/          limits, isolation, decisions, ask-matrix
 docs/           ARCHITECTURE, API, DATABASE, TEST_DATA, PLAN
 ```
