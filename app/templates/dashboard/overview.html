@@ -1,0 +1,101 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Overview · AskDocs{% endblock %}
+{% block eyebrow %}Workspace{% endblock %}
+{% block heading %}Overview{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline btn-sm" href="/dashboard/assistant">Get embed code</a>
+  <a class="btn btn-primary btn-sm" href="/dashboard/knowledge">Upload PDFs</a>
+{% endblock %}
+
+{% block content %}
+<section class="stat-grid">
+  <article class="stat-card">
+    <p class="stat-label">Documents</p>
+    <p class="stat-value">{{ summary.documents }}<span class="stat-sub">/ {{ summary.documents_limit }}</span></p>
+    <div class="progress"><span style="width: {{ (summary.documents / summary.documents_limit * 100)|round(1) }}%"></span></div>
+    <a class="stat-link" href="/dashboard/knowledge">Manage knowledge base →</a>
+  </article>
+  <article class="stat-card">
+    <p class="stat-label">Questions asked</p>
+    <p class="stat-value">{{ summary.questions_total }}</p>
+    <p class="stat-foot">{{ summary.rules }} decision rules active</p>
+  </article>
+  <article class="stat-card">
+    <p class="stat-label">Answered</p>
+    <p class="stat-value">{{ summary.answered }}</p>
+    <p class="stat-foot">{{ summary.avg_latency_ms }} ms average response</p>
+  </article>
+  <article class="stat-card">
+    <p class="stat-label">Couldn't answer</p>
+    <p class="stat-value">{{ summary.insufficient }}</p>
+    <p class="stat-foot">{{ summary.errors }} errors · logged for review</p>
+  </article>
+</section>
+
+<div class="two-col">
+  <section class="card">
+    <div class="card-head">
+      <h2>Recent documents</h2>
+      <a class="link small" href="/dashboard/knowledge">View all</a>
+    </div>
+    {% if documents %}
+      <ul class="doc-mini-list">
+        {% for doc in documents %}
+        <li>
+          <span class="file-glyph">PDF</span>
+          <div class="doc-mini-text">
+            <strong>{{ doc.filename }}</strong>
+            <small>{{ doc.page_count }} pages · {{ doc.chunks }} chunks · {{ doc.created_at[:10] }}</small>
+          </div>
+          <span class="badge badge-ok">{{ doc.status }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <p>No documents yet.</p>
+        <a class="btn btn-primary btn-sm" href="/dashboard/knowledge">Upload your first PDF</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Recent questions</h2>
+      <a class="link small" href="/dashboard/usage">Usage</a>
+    </div>
+    {% if summary.recent %}
+      <ul class="question-list">
+        {% for q in summary.recent %}
+        <li>
+          <span class="status-dot {{ 'ok' if q.status == 'answered' else 'warn' if q.status == 'insufficient' else 'bad' }}"></span>
+          <div class="question-text">
+            <p>{{ q.question }}</p>
+            <small>{{ q.created_at[:16]|replace('T', ' ') }} · {{ q.status }} · {{ q.reference_count or 0 }} sources</small>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <p>No questions yet. Share your assistant link to get started.</p>
+        <a class="btn btn-outline btn-sm" href="/dashboard/assistant">Open assistant</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card pipeline-card">
+  <h2>How an answer is produced</h2>
+  <div class="pipeline">
+    <span class="pipeline-step">Question</span><span class="pipeline-arrow">→</span>
+    <span class="pipeline-step">Tenant token</span><span class="pipeline-arrow">→</span>
+    <span class="pipeline-step">Hybrid retrieval</span><span class="pipeline-arrow">→</span>
+    <span class="pipeline-step accent">LLM decomposes</span><span class="pipeline-arrow">→</span>
+    <span class="pipeline-step accent">System&nbsp;1 decides</span><span class="pipeline-arrow">→</span>
+    <span class="pipeline-step">Combine</span><span class="pipeline-arrow">→</span>
+    <span class="pipeline-step accent">LLM writes</span>
+  </div>
+  <p class="muted small">The language model never decides eligibility. It selects which policy checks apply; deterministic engines evaluate them in parallel; application code combines the verdicts.</p>
+</section>
+{% endblock %}

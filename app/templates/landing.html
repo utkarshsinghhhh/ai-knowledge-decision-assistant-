@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block body_class %}page-landing{% endblock %}
+
+{% block body %}
+<header class="site-nav">
+  <a class="brand" href="/"><span class="brand-mark">A</span><span>AskDocs</span></a>
+  <nav class="site-nav-links">
+    <a href="#how">How it works</a>
+    <a href="#features">Why AskDocs</a>
+    {% if org %}
+      <a class="btn btn-primary btn-sm" href="/dashboard">Open dashboard</a>
+    {% else %}
+      <a href="/login" class="btn btn-ghost btn-sm">Log in</a>
+      <a href="/register" class="btn btn-primary btn-sm">Get started</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="pill"><span class="dot"></span> LLM + System&nbsp;1 decision models</span>
+      <h1>Your documents.<br><span class="gradient-text">Your assistant.</span><br>Grounded answers.</h1>
+      <p class="lead">
+        Upload your organization's PDFs and get a private assistant you can embed anywhere.
+        Every answer is retrieved from your knowledge base, checked by deterministic policy
+        decisions, and returned with page-level citations.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ '/dashboard' if org else '/register' }}">
+          {{ 'Open dashboard' if org else 'Create your assistant' }}
+        </a>
+        <a class="btn btn-outline" href="/demo/embed-demo.html">See the embed demo</a>
+      </div>
+      <p class="muted small">No credit card. 10 PDFs, 20 pages each, 10&nbsp;MB per file.</p>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="mock-chat">
+        <div class="mock-head"><span class="avatar avatar-sm">N</span><div><strong>Northfield University</strong><small>Assistant · online</small></div></div>
+        <div class="mock-body">
+          <div class="bubble bubble-user">I'm in 3rd year with CGPA 8.4 and a sports top-up. Am I eligible for merit?</div>
+          <div class="bubble bubble-bot">
+            <p>Yes — you meet the CGPA, year and attendance conditions. Because you hold a sports top-up, your combined aid is capped at 50%, so the effective merit top-up is 25%.</p>
+            <div class="source-chips">
+              <span class="source-chip">Scholarship_Rules.pdf · p.2</span>
+              <span class="source-chip">Scholarship_Rules.pdf · p.3</span>
+            </div>
+            <div class="mock-trace">
+              <span class="chip chip-pass">CGPA ≥ 8.0</span>
+              <span class="chip chip-pass">Year ≥ 2</span>
+              <span class="chip chip-pass">Attendance ≥ 75%</span>
+              <span class="chip chip-info">Choice: merit</span>
+              <span class="chip chip-score">Score 78 · strong</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="section">
+    <h2>From PDFs to a governed assistant in four steps</h2>
+    <div class="steps">
+      <article class="step"><span class="step-no">1</span><h3>Create your workspace</h3><p>Register your organization. Every workspace is isolated by design — documents, retrieval, decisions and usage.</p></article>
+      <article class="step"><span class="step-no">2</span><h3>Upload your knowledge</h3><p>Drop in up to 10 PDFs. Text is extracted per page, chunked, embedded locally and indexed for hybrid search.</p></article>
+      <article class="step"><span class="step-no">3</span><h3>Share one secure link</h3><p>Get a tokenized assistant URL or a one-line embed snippet. Visitors never log in, and the token can be rotated instantly.</p></article>
+      <article class="step"><span class="step-no">4</span><h3>Ask real questions</h3><p>The LLM understands and decomposes. Deterministic engines decide eligibility, category and support strength. The answer is written from cited chunks only.</p></article>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <h2>Built like a product, not a prompt</h2>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <h3>Grounded, or honest</h3>
+        <p>A retrieval gate and a citation verifier sit between the model and your visitor. If the knowledge base cannot support an answer, the assistant says so — it never invents policy.</p>
+      </article>
+      <article class="feature-card">
+        <h3>LLM + System&nbsp;1</h3>
+        <p>The LLM classifies the question and extracts inputs. Boolean, choice and score engines evaluate the policy. Application code combines the verdicts. The LLM writes the final answer.</p>
+      </article>
+      <article class="feature-card">
+        <h3>Tenant isolation</h3>
+        <p>Retrieval requires an organization id. Tokens resolve server-side to exactly one workspace. Cross-tenant access is tested, not assumed.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <h2>Give your documents a voice.</h2>
+    <p class="muted">Set up takes two minutes. Your first three questions are on the house.</p>
+    <a class="btn btn-primary" href="{{ '/dashboard' if org else '/register' }}">{{ 'Open dashboard' if org else 'Get started free' }}</a>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="brand brand-sm"><span class="brand-mark">A</span><span>AskDocs</span></div>
+  <p class="muted small">Multi-tenant AI Knowledge &amp; Decision Assistant · LLM understanding, deterministic decisions, cited answers.</p>
+</footer>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Embed demo · AskDocs{% endblock %}
+{% block body_class %}page-demo{% endblock %}
+
+{% block body %}
+<header class="demo-nav">
+  <div class="brand brand-sm"><span class="brand-mark">N</span><span>Northfield Student Portal</span></div>
+  <nav class="demo-nav-links"><span>Academics</span><span>Fees</span><span>Hostel</span><span>Support</span></nav>
+</header>
+
+<main class="demo-main">
+  <section class="demo-hero">
+    <p class="pill">Example third-party website</p>
+    <h1>Student support, without the queue.</h1>
+    <p class="lead">This page belongs to a fictional university portal. The assistant in the corner is embedded with one line of JavaScript — it knows only Northfield's documents.</p>
+  </section>
+
+  <section class="demo-grid">
+    <article class="demo-card"><h3>Scholarships</h3><p>Merit, sports top-up and need-based aid rules, straight from the policy PDF.</p></article>
+    <article class="demo-card"><h3>Hostel</h3><p>Allocation, room changes and mess refunds — with page references.</p></article>
+    <article class="demo-card"><h3>Exams</h3><p>Attendance rules, re-exams and the code of conduct.</p></article>
+  </section>
+
+  <section class="demo-embed-box">
+    <h2>Try the embedded assistant</h2>
+    <p class="muted">Paste an organization's assistant token below (or open this page with <code>?token=…</code>). The widget is loaded from the AskDocs server into an isolated iframe.</p>
+    <div class="copy-row">
+      <input class="input mono" id="demo-token" placeholder="Paste assistant token…">
+      <button class="btn btn-primary btn-sm" id="demo-load">Load assistant</button>
+    </div>
+    <p class="muted small" id="demo-hint">Tip: copy the token from Dashboard → Assistant → Assistant URL.</p>
+    <div class="demo-frame-wrap" id="demo-frame-wrap" hidden>
+      <iframe id="demo-frame" title="Embedded assistant" loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <section class="demo-embed-box">
+    <h2>The embed code</h2>
+    <div class="code-block">
+      <pre><code id="demo-snippet">&lt;script src="{{ base_url }}/static/js/embed.js" data-token="YOUR_TOKEN" data-base="{{ base_url }}" defer&gt;&lt;/script&gt;</code></pre>
+      <button class="btn btn-ghost btn-xs code-copy" data-copy-target="#demo-snippet">Copy</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const input = document.getElementById("demo-token");
+    const frame = document.getElementById("demo-frame");
+    const wrap = document.getElementById("demo-frame-wrap");
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+    if (token) input.value = token;
+
+    function load() {
+      const value = input.value.trim();
+      if (!value) return;
+      frame.src = `/embed/${encodeURIComponent(value)}`;
+      wrap.hidden = false;
+      document.getElementById("demo-hint").textContent = "Assistant loaded. Ask it a question →";
+      frame.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    document.getElementById("demo-load").addEventListener("click", load);
+    input.addEventListener("keydown", (event) => { if (event.key === "Enter") load(); });
+    if (token) load();
+  });
+</script>
+{% endblock %}

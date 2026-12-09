@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Log in' if mode == 'login' else 'Create account' }} · AskDocs{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block body %}
+<div class="auth-shell">
+  <div class="auth-aside">
+    <a class="brand" href="/"><span class="brand-mark">A</span><span>AskDocs</span></a>
+    <div class="auth-aside-copy">
+      <h1>{{ 'Welcome back.' if mode == 'login' else 'Give your documents a voice.' }}</h1>
+      <p class="muted">
+        {{ 'Pick up where you left off — your knowledge base, assistant link and usage are waiting.'
+           if mode == 'login' else
+           'Create a workspace, upload PDFs, and share one secure assistant link. No setup, no infrastructure.' }}
+      </p>
+      <ul class="auth-points">
+        <li>Private knowledge base per organization</li>
+        <li>Answers with page-level citations</li>
+        <li>Embeddable chat widget</li>
+      </ul>
+    </div>
+    <p class="muted small">Demo accounts are created by <code>python -m scripts.seed</code>.</p>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <a href="/login" class="{{ 'is-active' if mode == 'login' }}">Log in</a>
+      <a href="/register" class="{{ 'is-active' if mode == 'register' }}">Create account</a>
+    </div>
+
+    <form id="auth-form" data-mode="{{ mode }}" novalidate>
+      {% if mode == 'register' %}
+      <label class="field">
+        <span>Organization name</span>
+        <input name="org_name" type="text" placeholder="Northfield University" autocomplete="organization" required>
+      </label>
+      {% endif %}
+      <label class="field">
+        <span>Work email</span>
+        <input name="email" type="email" placeholder="admin@yourorg.com" autocomplete="email" required>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input name="password" type="password" placeholder="{{ 'At least 8 characters' if mode == 'register' else 'Your password' }}"
+               autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" required>
+      </label>
+
+      <div class="form-error" id="auth-error" hidden></div>
+      <button class="btn btn-primary btn-block" type="submit" id="auth-submit">
+        {{ 'Log in' if mode == 'login' else 'Create workspace' }}
+      </button>
+    </form>
+
+    <p class="auth-switch muted small">
+      {% if mode == 'login' %}
+        New here? <a href="/register">Create an account</a>
+      {% else %}
+        Already have an account? <a href="/login">Log in</a>
+      {% endif %}
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("auth-form");
+    if (!form) return;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("auth-submit");
+      const errorBox = document.getElementById("auth-error");
+      errorBox.hidden = true;
+      button.disabled = true;
+      button.textContent = "Please wait…";
+      const data = Object.fromEntries(new FormData(form).entries());
+      const mode = form.dataset.mode;
+      try {
+        const response = await fetch(`/api/auth/${mode}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(body?.error?.message || "Something went wrong.");
+        }
+        window.location.href = "/dashboard";
+      } catch (error) {
+        errorBox.textContent = error.message;
+        errorBox.hidden = false;
+        button.disabled = false;
+        button.textContent = mode === "login" ? "Log in" : "Create workspace";
+      }
+    });
+  });
+</script>
+{% endblock %}

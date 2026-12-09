@@ -1,0 +1,79 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Knowledge base · AskDocs{% endblock %}
+{% block eyebrow %}Knowledge base{% endblock %}
+{% block heading %}Documents{% endblock %}
+{% block actions %}
+  <button class="btn btn-primary btn-sm" id="upload-trigger">Upload PDF</button>
+{% endblock %}
+
+{% block content %}
+<section class="limit-row">
+  <span class="limit-chip"><strong>{{ documents|length }}</strong> / {{ max_documents }} documents</span>
+  <span class="limit-chip"><strong>{{ max_pages }}</strong> pages per PDF</span>
+  <span class="limit-chip"><strong>{{ max_file_mb }} MB</strong> per PDF</span>
+  <span class="limit-chip hint">Text-based PDFs only — scanned documents are rejected.</span>
+</section>
+
+<section class="card">
+  <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a PDF">
+    <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
+    <div class="dropzone-icon">↑</div>
+    <p><strong>Drop a PDF here</strong> or <span class="link">browse files</span></p>
+    <p class="muted small">Up to {{ max_pages }} pages and {{ max_file_mb }} MB. Limits are validated on the server.</p>
+    <div class="upload-status" id="upload-status" hidden>
+      <div class="progress"><span id="upload-bar" style="width: 0%"></span></div>
+      <p class="small muted" id="upload-text">Uploading…</p>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Indexed documents</h2>
+    <span class="muted small">Only this organization can retrieve these files.</span>
+  </div>
+
+  {% if documents %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Pages</th>
+          <th>Size</th>
+          <th>Chunks</th>
+          <th>Uploaded</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documents %}
+        <tr>
+          <td>
+            <div class="doc-cell">
+              <span class="file-glyph">PDF</span>
+              <span class="doc-name">{{ doc.filename }}</span>
+            </div>
+          </td>
+          <td>{{ doc.page_count }}</td>
+          <td>{{ (doc.size_bytes / 1024)|round(0)|int }} KB</td>
+          <td>{{ doc.chunks }}</td>
+          <td class="muted">{{ doc.created_at[:10] }}</td>
+          <td><span class="badge {{ 'badge-ok' if doc.status == 'ready' else 'badge-bad' }}">{{ doc.status }}</span></td>
+          <td class="right">
+            <button class="btn btn-danger-ghost btn-xs" data-delete="{{ doc.id }}" data-name="{{ doc.filename }}">Delete</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Your knowledge base is empty.</p>
+    <p class="muted small">Upload a policy, handbook or rules document to activate the assistant.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Assistant · AskDocs{% endblock %}
+{% block eyebrow %}Assistant{% endblock %}
+{% block heading %}Share your assistant{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="{{ assistant.assistant_url }}">Open assistant ↗</a>
+{% endblock %}
+
+{% block content %}
+<div class="assistant-grid">
+  <div class="assistant-main">
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Assistant URL</h2>
+        <span class="badge {{ 'badge-ok' if document_count else 'badge-warn' }}">{{ 'Ready' if document_count else 'No documents yet' }}</span>
+      </div>
+      <div class="copy-row">
+        <input class="input mono" id="assistant-url" value="{{ assistant.assistant_url }}" readonly>
+        <button class="btn btn-outline btn-sm" data-copy-target="#assistant-url">Copy</button>
+      </div>
+      <p class="muted small">
+        Anyone with this link can ask questions about <strong>{{ org.name }}</strong>'s documents — no login required.
+        The token identifies the workspace; it carries no credentials and cannot access this dashboard.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Embed on your website</h2>
+        <span class="muted small">Iframe or floating widget</span>
+      </div>
+
+      <p class="label-like">Option A · iframe</p>
+      <div class="code-block">
+        <pre><code id="snippet-iframe">{{ assistant.embed_snippet }}</code></pre>
+        <button class="btn btn-ghost btn-xs code-copy" data-copy-target="#snippet-iframe">Copy</button>
+      </div>
+
+      <p class="label-like">Option B · floating bubble (recommended)</p>
+      <div class="code-block">
+        <pre><code id="snippet-script">{{ assistant.script_snippet }}</code></pre>
+        <button class="btn btn-ghost btn-xs code-copy" data-copy-target="#snippet-script">Copy</button>
+      </div>
+      <p class="muted small">Paste the snippet before <code>&lt;/body&gt;</code>. The bubble opens a chat panel and loads nothing until clicked.</p>
+    </section>
+
+    <section class="card danger-zone">
+      <div class="card-head">
+        <h2>Rotate token</h2>
+        <span class="muted small">Current: {{ assistant.token_masked }}</span>
+      </div>
+      <p class="muted small">
+        Regenerating immediately invalidates the current link and embed snippet. Visitors will need the new URL.
+      </p>
+      <button class="btn btn-danger-ghost btn-sm" id="regenerate-btn">Regenerate assistant token</button>
+    </section>
+  </div>
+
+  <aside class="assistant-preview">
+    <div class="card preview-card">
+      <div class="card-head">
+        <h2>Live preview</h2>
+        <span class="muted small">What visitors see</span>
+      </div>
+      {% if document_count %}
+        <iframe class="preview-frame" src="{{ assistant.assistant_url }}" title="Assistant preview" loading="lazy"></iframe>
+      {% else %}
+        <div class="empty-state preview-empty">
+          <p>Upload at least one PDF to activate the assistant.</p>
+          <a class="btn btn-primary btn-sm" href="/dashboard/knowledge">Upload PDFs</a>
+        </div>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Usage · AskDocs{% endblock %}
+{% block eyebrow %}Usage{% endblock %}
+{% block heading %}Assistant activity{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline btn-sm" href="/api/usage/summary" target="_blank" rel="noopener">Raw JSON ↗</a>
+{% endblock %}
+
+{% block content %}
+<section class="stat-grid stat-grid-4">
+  <article class="stat-card"><p class="stat-label">Asked</p><p class="stat-value">{{ summary.questions_total }}</p><p class="stat-foot">all questions</p></article>
+  <article class="stat-card"><p class="stat-label">Answered</p><p class="stat-value">{{ summary.answered }}</p><p class="stat-foot">grounded with sources</p></article>
+  <article class="stat-card"><p class="stat-label">Not in KB</p><p class="stat-value">{{ summary.insufficient }}</p><p class="stat-foot">handled without guessing</p></article>
+  <article class="stat-card"><p class="stat-label">Errors</p><p class="stat-value">{{ summary.errors }}</p><p class="stat-foot">{{ summary.avg_latency_ms }} ms avg</p></article>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent questions</h2>
+    <span class="muted small">{{ summary.rules }} decision rules active · {{ summary.documents }} documents</span>
+  </div>
+  {% if summary.recent %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Question</th><th>Status</th><th>Sources</th><th>Latency</th><th>When</th></tr>
+      </thead>
+      <tbody>
+        {% for q in summary.recent %}
+        <tr>
+          <td class="question-cell">{{ q.question }}</td>
+          <td>
+            <span class="badge {{ 'badge-ok' if q.status == 'answered' else 'badge-warn' if q.status == 'insufficient' else 'badge-bad' }}">{{ q.status }}</span>
+          </td>
+          <td>{{ q.reference_count or 0 }}</td>
+          <td class="muted">{{ q.total_ms or 0 }} ms</td>
+          <td class="muted">{{ q.created_at[:16]|replace('T', ' ') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><p>No activity yet. Ask a question through the assistant link.</p></div>
+  {% endif %}
+</section>
+{% endblock %}
